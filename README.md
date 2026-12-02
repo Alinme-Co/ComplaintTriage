@@ -48,8 +48,9 @@ The Python server listens on `127.0.0.1:8765` by default and keeps the OpenRoute
 
 | Endpoint | Contract |
 | --- | --- |
+| `GET /healthz` | Confirms the HTTP server can answer requests. |
 | `GET /api/models` | Returns the supported model IDs and the default model. |
-| `POST /api/classify` | Accepts JSON with `text`, `image` (a base64 PNG or JPEG data URL), or both. Optional fields are `product_type` and `model`. |
+| `POST /api/classify` | Requires `Content-Type: application/json` and accepts `text`, `image` (a base64 PNG or JPEG data URL), or both. Optional fields are `product_type` and `model`. |
 
 Example request body:
 
@@ -61,6 +62,18 @@ Example request body:
 ```
 
 A successful response includes `model`, `fallback`, `answers`, `route`, `reasons`, `cost`, and `ms`. The web demo defaults to Perplexity Decider v1.3 and retries a failed model call with TypeSafe Jev 1.14 unless Jev was already selected. See [the server implementation](server.py) for the request and response details.
+
+## Dokploy deployment
+
+Build the root Dockerfile and route private HTTPS ingress to container port `8080`. Set `OPENROUTER_API_KEY` in Dokploy at runtime. [PROJECT.md](./PROJECT.md) records the environment settings, resources, verification and rollback steps.
+
+```bash
+python -m unittest -v test_server
+docker build -t jev .
+docker run --rm --env OPENROUTER_API_KEY --publish 127.0.0.1:8080:8080 jev
+```
+
+Open `http://127.0.0.1:8080` for the demo.
 
 ## Synthetic complaint benchmark
 

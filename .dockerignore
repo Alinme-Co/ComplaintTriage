@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!classify.py
+!complaints.json
+!index.html
+!server.py
+!test_server.py
+!images/
+!images/*.jpg
