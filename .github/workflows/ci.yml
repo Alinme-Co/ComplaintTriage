@@ -1,0 +1,26 @@
+name: Deployment checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t jev:ci .
+      - name: Smoke-test runtime image
+        run: |
+          docker run --name jev-ci --detach --publish 127.0.0.1:8080:8080 \
+            --env OPENROUTER_API_KEY=ci-smoke jev:ci
+          trap 'docker logs jev-ci; docker rm --force jev-ci' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused http://127.0.0.1:8080/healthz
+          curl --fail --silent --show-error http://127.0.0.1:8080/ -o /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/models -o /dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8080/images/broken_tablets.jpg -o /dev/null
+          test "$(docker exec jev-ci id -u)" = 10001
+          timeout 30s bash -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" jev-ci)" = healthy ]; do sleep 1; done'
+          docker stop --time 10 jev-ci
+          test "$(docker inspect -f '{{.State.ExitCode}}' jev-ci)" = 0
