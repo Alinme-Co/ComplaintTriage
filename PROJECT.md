@@ -29,7 +29,7 @@ This is one stateless service.
 | Stage | `stage` | Planned after Dokploy configuration |
 | Production | `main` | Planned after Dokploy configuration and production approval |
 
-Use reviewed PRs into `stage` and from `stage` into `main`. Verify stage before promotion. Tag the first verified production release `v0.1.0` and use semantic versioning for subsequent releases.
+Use reviewed PRs into `stage` and from `stage` into `main`. The initial rollout uses `stage` for container CI and `main` for Dokploy. Verify a deployed stage environment before future promotions when one is available. Tag the first verified production release `v0.1.0` and use semantic versioning for subsequent releases.
 
 ## 4. Domains and Networking
 
@@ -120,4 +120,4 @@ See [`.env.example`](./.env.example) for the variable names and container defaul
 - [x] Third-party services and observability needs are declared.
 - [x] `.env.example` contains variable names and safe defaults.
 - [ ] Branch protection is enabled for `stage` and `main`.
-- [ ] Platform review and stage smoke test are complete.
+- [ ] Platform review and live Dokploy smoke test are complete.
