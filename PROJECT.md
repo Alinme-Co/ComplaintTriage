@@ -26,10 +26,10 @@ This is one stateless service.
 
 | Environment | Branch | Auto-deploy |
 | --- | --- | --- |
-| Stage | `stage` | Planned after Dokploy configuration |
-| Production | `main` | Planned after Dokploy configuration and production approval |
+| Stage | `main` | On reviewed merge after setup |
+| Production | `main` | Manual approval only |
 
-Use reviewed PRs into `stage` and from `stage` into `main`. The initial rollout uses `stage` for container CI and `main` for Dokploy. Verify a deployed stage environment before future promotions when one is available. Tag the first verified production release `v0.1.0` and use semantic versioning for subsequent releases.
+Both environments use `main` by maintainer request. Require an approved PR and passing CI. Test the merged revision on stage and promote only that verified image after approval. Keep separate Dokploy applications, hostnames and secrets. Tag releases `vMAJOR.MINOR.PATCH`.
 
 ## 4. Domains and Networking
 
@@ -64,7 +64,7 @@ The build runs offline tests in an intermediate stage. The runtime includes only
 | Jev | Stage | 0.25 | 1.0 | 128 MiB | 512 MiB | 1 |
 | Jev | Production | 0.25 | 1.0 | 128 MiB | 512 MiB | 1 |
 
-Enter `250000000` and `1000000000` in Dokploy for CPU reservation and limit, and `134217728` and `536870912` for memory. These are starting allocations. Each replica accepts four concurrent classifications and returns `503` for additional requests. Measure concurrent photo submissions on stage before promotion. [Dokploy resource settings](https://docs.dokploy.com/docs/core/applications/advanced#resources)
+Enter `250000000` and `1000000000` in Dokploy for CPU reservation and limit, and `134217728` and `536870912` for memory. A local Linux container used 17.1 MiB at its first successful health check. These allocations are provisional. Each replica accepts four concurrent classifications and returns `503` for additional requests. Measure concurrent photo submissions on stage before promotion. [Dokploy resource settings](https://docs.dokploy.com/docs/core/applications/advanced#resources)
 
 ## 7. Third-Party Services
 
@@ -119,5 +119,5 @@ See [`.env.example`](./.env.example) for the variable names and container defaul
 - [ ] Assigned stage and production hostnames are confirmed. Container port `8080` is documented.
 - [x] Third-party services and observability needs are declared.
 - [x] `.env.example` contains variable names and safe defaults.
-- [ ] Branch protection is enabled for `stage` and `main`.
+- [ ] Branch protection is enabled for `main`.
 - [ ] Platform review and live Dokploy smoke test are complete.
